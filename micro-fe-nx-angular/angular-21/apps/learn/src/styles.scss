@@ -83,6 +83,76 @@ label {
   margin: 8px 0;
 }
 
+.checklist {
+  list-style: none;
+  padding: 0;
+
+  label {
+    align-items: baseline;
+    display: flex;
+  }
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 16px 0;
+  padding: 8px 16px;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+pre {
+  background: light-dark(#f4f5f7, #24262b);
+  border-radius: 6px;
+  overflow-x: auto;
+  padding: 12px;
+}
+
+.option {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  margin: 8px 0;
+  text-align: left;
+  width: 100%;
+
+  &:hover:enabled {
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.right {
+    border-color: light-dark(#1e7b34, #81c995);
+  }
+
+  &.wrong {
+    border-color: light-dark(#b3261e, #f2b8b5);
+  }
+}
+
+.option strong {
+  margin-left: 8px;
+}
+
+[role='status'] strong {
+  margin-right: 6px;
+}
+
+.done {
+  color: light-dark(#1e7b34, #81c995);
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   app-root {
     grid-template-columns: 1fr;

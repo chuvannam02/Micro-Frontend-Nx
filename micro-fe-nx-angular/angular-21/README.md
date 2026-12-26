@@ -77,7 +77,14 @@ npm run learn     # http://localhost:4220
 
 App `learn` có 10 bài, mỗi bài là một file ngắn trong `apps/learn/src/app/lessons`: signal, computed, effect, linkedSignal, input/output/model, @if/@for/@defer, kết hợp RxJS, httpResource, zoneless, Signal Forms.
 
-Làm bài tập:
+Dưới mỗi bài có:
+
+- **Checklist** những việc cần thử.
+- **Trắc nghiệm** 3 câu, rút ngẫu nhiên từ 6 câu, thứ tự đáp án cũng được trộn. Làm lại thì ra 3 câu khác.
+
+Đánh dấu hết checklist và trả lời đúng cả 3 câu trong một lượt thì bài được tính là xong. Tiến độ lưu trong trình duyệt. Muốn thêm hoặc sửa câu hỏi, mở `apps/learn/src/app/study/content.ts`.
+
+Làm bài tập viết code:
 
 1. Đọc yêu cầu trong `apps/learn/src/app/exercises/types.ts`.
 2. Viết bài làm vào `exercises.ts`.

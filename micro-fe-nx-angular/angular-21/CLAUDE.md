@@ -31,7 +31,7 @@ If dependency resolution fails with `Cannot read properties of null (reading 'ed
 - `remote(name)` in `apps/shell/src/app/app.routes.ts` falls back to `RemoteUnavailable` when a remote is down.
 - `libs/shared/cart-state` holds `CartStore` (signals). All three apps must get the same instance, so it is listed in `sharedMappings` of all three `federation.config.mjs` files. Libs not listed there are bundled into each app.
 - In `project.json`, `build` and `serve` are federation wrappers around the real Angular targets `esbuild` and `serve-original`. Change Angular build options (budgets, styles, assets) in `esbuild` and the port in `serve-original`.
-- `apps/learn` is a standalone tutorial app, not part of the federation. Lessons are listed in `src/app/lessons.ts`; `lessons.spec.ts` asserts the behaviour each lesson describes, including the deliberate mistakes in lessons 1 and 9, so do not "fix" those. `src/app/exercises/exercises.ts` throws on purpose: it is for the learner to fill in. HMR is off because it makes Angular load every `@defer` block eagerly.
+- `apps/learn` is a standalone tutorial app, not part of the federation. Lessons are listed in `src/app/lessons.ts`; `lessons.spec.ts` asserts the behaviour each lesson describes, including the deliberate mistakes in lessons 1 and 9, so do not "fix" those. `src/app/exercises/exercises.ts` throws on purpose: it is for the learner to fill in. Checklists and quiz questions live in `src/app/study/content.ts`, keyed by lesson path; `answers.spec.ts` runs the quizzed snippets against the real APIs, so extend it when adding a question about code behaviour. HMR is off because it makes Angular load every `@defer` block eagerly.
 
 ## Constraints
 

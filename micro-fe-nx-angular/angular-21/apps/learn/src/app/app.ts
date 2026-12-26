@@ -14,13 +14,16 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LESSONS } from './lessons';
+import { Progress } from './study/progress';
+import { Study } from './study/study';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Study],
   template: `
     <nav aria-label="Danh sách bài học">
       <h1>Học Angular 21</h1>
+      <p>Đã xong {{ doneCount() }}/{{ lessons.length }} bài</p>
       <ol>
         @for (lesson of lessons; track lesson.path) {
           <li>
@@ -28,8 +31,11 @@ import { LESSONS } from './lessons';
               [routerLink]="lesson.path"
               routerLinkActive="active"
               ariaCurrentWhenActive="page"
-              >{{ lesson.title }}</a
-            >
+              >{{ lesson.title }}
+              @if (progress.isDone(lesson.path)) {
+                <span aria-label="đã xong" role="img">✓</span>
+              }
+            </a>
           </li>
         }
       </ol>
@@ -46,12 +52,19 @@ import { LESSONS } from './lessons';
         }
       }
       <router-outlet />
+      @if (current(); as lesson) {
+        <app-study [path]="lesson.path" />
+      }
     </main>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   protected readonly lessons = LESSONS;
+  protected readonly progress = inject(Progress);
+  protected readonly doneCount = computed(
+    () => LESSONS.filter((lesson) => this.progress.isDone(lesson.path)).length,
+  );
 
   private readonly url = toSignal(
     inject(Router).events.pipe(
