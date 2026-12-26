@@ -3,12 +3,8 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Type } from '@angular/core';
-import {
-  ComponentFixture,
-  DeferBlockState,
-  TestBed,
-} from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
+import { Page, must, open } from '../testing/page';
 import { SignalLesson } from './01-signal';
 import { ComputedLesson } from './02-computed';
 import { EffectLesson, STORAGE_KEY } from './03-effect';
@@ -19,41 +15,6 @@ import { RxjsLesson } from './07-rxjs';
 import { ResourceLesson } from './08-resource';
 import { ZonelessLesson } from './09-zoneless';
 import { SignalFormsLesson } from './10-signal-forms';
-
-/** Báo lỗi rõ ràng nếu không tìm thấy, thay vì dùng dấu `!`. */
-function must<T>(value: T | null | undefined): T {
-  if (value == null) throw new Error('Không tìm thấy phần tử');
-  return value;
-}
-
-/** Các thao tác giống người dùng: đọc chữ, bấm nút, gõ vào ô. */
-class Page {
-  constructor(readonly fixture: ComponentFixture<unknown>) {}
-  get root(): HTMLElement {
-    return this.fixture.nativeElement;
-  }
-  text(id: string): string {
-    const element = this.root.querySelector(`[data-testid=${id}]`);
-    return (must(element).textContent ?? '').trim();
-  }
-  async click(label: string): Promise<void> {
-    const buttons = [...this.root.querySelectorAll('button')];
-    must(buttons.find((b) => b.textContent?.includes(label))).click();
-    await this.fixture.whenStable();
-  }
-  async type(index: number, value: string): Promise<void> {
-    const box = this.root.querySelectorAll('input')[index];
-    box.value = value;
-    box.dispatchEvent(new Event('input'));
-    await this.fixture.whenStable();
-  }
-}
-
-async function open(component: Type<unknown>): Promise<Page> {
-  const fixture = TestBed.createComponent(component);
-  await fixture.whenStable();
-  return new Page(fixture);
-}
 
 describe('Bài học', () => {
   afterEach(() => {

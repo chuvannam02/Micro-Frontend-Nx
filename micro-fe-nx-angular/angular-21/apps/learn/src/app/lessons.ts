@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { Routes } from '@angular/router';
 
 export interface Lesson {
   path: string;
@@ -6,6 +7,8 @@ export interface Lesson {
   goal: string;
   experimental?: boolean;
   load: () => Promise<Type<unknown>>;
+  /** Các trang con, nếu bài có. */
+  children?: () => Promise<Routes>;
 }
 
 /** Thứ tự trong danh sách cũng là thứ tự nên học. */
@@ -75,5 +78,37 @@ export const LESSONS: Lesson[] = [
     experimental: true,
     load: () =>
       import('./lessons/10-signal-forms').then((m) => m.SignalFormsLesson),
+  },
+  {
+    path: 'inject',
+    title: '11. inject()',
+    goal: 'Lấy service bằng một hàm, và tự viết hàm dùng lại được.',
+    load: () => import('./lessons/11-inject').then((m) => m.InjectLesson),
+  },
+  {
+    path: 'guard-interceptor',
+    title: '12. Guard và interceptor',
+    goal: 'Chặn trang và xử lý mọi request bằng hàm thay cho class.',
+    load: () =>
+      import('./lessons/12-guard-interceptor').then(
+        (m) => m.GuardInterceptorLesson,
+      ),
+    children: () =>
+      import('./lessons/12-guard-interceptor').then((m) => m.routes),
+  },
+  {
+    path: 'after-render-effect',
+    title: '13. afterRenderEffect',
+    goal: 'Đọc hoặc sửa DOM sau khi Angular đã vẽ xong.',
+    load: () =>
+      import('./lessons/13-after-render-effect').then(
+        (m) => m.AfterRenderEffectLesson,
+      ),
+  },
+  {
+    path: 'animate',
+    title: '14. animate.enter, animate.leave',
+    goal: 'Hiệu ứng khi phần tử xuất hiện và biến mất, chỉ cần CSS.',
+    load: () => import('./lessons/14-animate').then((m) => m.AnimateLesson),
   },
 ];

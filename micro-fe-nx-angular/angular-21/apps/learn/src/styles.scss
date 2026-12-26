@@ -19,7 +19,7 @@ app-root {
   min-height: 100vh;
 }
 
-nav {
+app-root > nav {
   border-right: 1px solid var(--line);
   padding: 24px 16px;
 
@@ -97,12 +97,17 @@ fieldset {
   border: 1px solid var(--line);
   border-radius: 6px;
   margin: 16px 0;
+  min-width: 0; /* mặc định fieldset không co nhỏ hơn đoạn code bên trong */
   padding: 8px 16px;
 }
 
 legend {
   font-weight: 600;
   padding: 0 4px;
+}
+
+code {
+  overflow-wrap: anywhere;
 }
 
 pre {
@@ -155,10 +160,10 @@ pre {
 
 @media (max-width: 720px) {
   app-root {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  nav {
+  app-root > nav {
     border-bottom: 1px solid var(--line);
     border-right: 0;
   }

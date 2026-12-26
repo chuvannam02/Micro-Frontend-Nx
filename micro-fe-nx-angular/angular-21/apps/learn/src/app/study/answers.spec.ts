@@ -19,14 +19,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
 import { form, minLength } from '@angular/forms/signals';
 import { NEVER, Subject, debounceTime } from 'rxjs';
-import { CONTENT } from './content';
-
-/** Lấy đáp án đúng của câu có chứa đoạn chữ này. */
-function answerOf(path: string, ask: string): string {
-  const found = CONTENT[path].questions.filter((q) => q.ask.includes(ask));
-  expect(found, ask).toHaveLength(1);
-  return found[0].answer;
-}
+import { answerOf } from '../testing/answers';
 
 const inContext = <T>(run: () => T) => TestBed.runInInjectionContext(run);
 

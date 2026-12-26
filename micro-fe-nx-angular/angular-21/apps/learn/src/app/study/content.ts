@@ -660,4 +660,279 @@ export const CONTENT: Record<string, LessonContent> = {
       },
     ],
   },
+  inject: {
+    checklist: [
+      'Bấm "Ẩn đồng hồ" và xem số timer đang chạy về 0, dù `Clock` không có `ngOnDestroy`.',
+      'So sánh số dòng của hai bảng đơn hàng, và nói được số nào đến từ `factory`, số nào đến từ `providers`.',
+      'Bấm "Gọi inject() khi bấm" và đọc lỗi NG0203, rồi bấm "Dùng service lấy sẵn" và xem kết quả.',
+      'Trong `11-inject.ts`, xoá tạm khối `onDestroy`, ẩn rồi hiện đồng hồ vài lần, giải thích vì sao số timer chỉ tăng, rồi hoàn tác.',
+    ],
+    questions: [
+      {
+        ask: 'Gọi `inject()` ở chỗ nào thì báo lỗi NG0203?',
+        answer: 'Trong `ngOnInit` của component',
+        wrong: [
+          'Trong constructor của service',
+          'Ở giá trị đầu của một thuộc tính',
+          'Trong `factory` của `InjectionToken`',
+        ],
+        why: 'Constructor, thuộc tính và `factory` chạy khi Angular đang tạo đối tượng. Tới `ngOnInit` thì component đã tạo xong, nên `inject()` không còn dùng được.',
+      },
+      {
+        ask: '`loadUser()` chạy khi Angular tạo `Profile`. Dòng nào báo lỗi NG0203?',
+        code: 'async function loadUser() {\n  const id = await inject(Session).id(); // A\n  return inject(UserApi).get(id); // B\n}\n\nclass Profile {\n  user = loadUser();\n}',
+        answer: 'Chỉ dòng B',
+        wrong: ['Chỉ dòng A', 'Cả hai dòng', 'Không dòng nào'],
+        why: 'Phần sau `await` chạy khi `Profile` đã tạo xong, nên `inject()` không còn dùng được. Hãy gọi hết `inject()` trước `await` đầu tiên.',
+      },
+      {
+        ask: '`LOGGER` không có `factory` và không nơi nào cung cấp. `inject(LOGGER, { optional: true })` cho kết quả gì?',
+        answer: '`null`',
+        wrong: ['`undefined`', 'Một object rỗng', 'Lỗi NG0201'],
+        why: 'Thiếu `optional: true` thì Angular báo lỗi NG0201. Có nó thì bạn nhận `null` và phải tự xử lý trường hợp đó.',
+      },
+      {
+        ask: 'Ba nơi cùng đặt giá trị cho `PAGE_SIZE`. `OrderTable` nằm trong `SidePanel` thì nhận số nào?',
+        code: 'const PAGE_SIZE = new InjectionToken("PAGE_SIZE", {\n  factory: () => 20,\n});\n\n// app.config.ts\nproviders: [{ provide: PAGE_SIZE, useValue: 50 }]\n\n// SidePanel\nproviders: [{ provide: PAGE_SIZE, useValue: 10 }]\n\n// OrderTable\nsize = inject(PAGE_SIZE);',
+        answer: '`10`',
+        wrong: ['`20`', '`50`', 'Lỗi vì trùng provider'],
+        why: 'Angular tìm từ component đang hỏi dần ra ngoài, và dừng ở nơi đầu tiên có provider. `factory` chỉ được dùng khi không tìm thấy nơi nào.',
+      },
+      {
+        ask: 'Một service `providedIn: "root"` gọi `injectSeconds()` của bài này. Timer dừng khi nào?',
+        answer: 'Khi cả app bị huỷ, vì service sống cùng app',
+        wrong: [
+          'Khi component dùng service đó bị huỷ',
+          'Khi không còn nơi nào đọc signal',
+          'Ngay khi `injectSeconds()` chạy xong',
+        ],
+        why: '`inject(DestroyRef)` thuộc về nơi gọi hàm. Gọi trong component thì timer dừng cùng component đó, gọi trong service ở root thì timer chạy tới khi đóng app.',
+      },
+      {
+        ask: '`BasePage` lấy service bằng `inject()`. Class con có constructor riêng thì gọi `super` thế nào?',
+        code: 'class BasePage {\n  protected api = inject(Api);\n  protected log = inject(Log);\n}',
+        answer: '`super()`',
+        wrong: [
+          '`super(api, log)`',
+          '`super(this.api, this.log)`',
+          '`super(inject(Api), inject(Log))`',
+        ],
+        why: 'Class cha tự lấy service của nó. Sau này class cha cần thêm service, bạn không phải sửa các class con.',
+      },
+    ],
+  },
+  'guard-interceptor': {
+    checklist: [
+      'Khi chưa đăng nhập, bấm "Mở trang báo cáo" và xem URL chuyển sang `login` kèm `returnUrl`. Đăng nhập, rồi kiểm tra bạn tới đúng trang báo cáo.',
+      'Bấm "Gọi file có thật" một lần khi chưa đăng nhập, một lần khi đã đăng nhập, rồi so sánh hai dòng được ghi lại.',
+      'Bấm "Gọi file không có": interceptor ghi lại lỗi 404, và nơi gọi vẫn nhận được lỗi đó.',
+      'Trong `12-interceptors.ts`, đổi chỗ hai phần tử của `demoInterceptors`, đăng nhập rồi gọi lại, giải thích vì sao dòng mới ghi "không có token", rồi hoàn tác.',
+    ],
+    questions: [
+      {
+        ask: 'Chưa đăng nhập, bạn mở `/reports`. Guard trả về `router.createUrlTree(["/login"])` thì sao?',
+        answer: 'Huỷ lần chuyển trang này và mở `/login`',
+        wrong: [
+          'Vẫn vào `/reports`, vì kết quả khác `false`',
+          'Hiện trang `/login`, còn URL vẫn là `/reports`',
+          'Báo lỗi, vì guard phải trả về `true` hoặc `false`',
+        ],
+        why: 'Router xem `UrlTree` là lệnh chuyển hướng. Trong guard, bạn không cần tự gọi `router.navigate()`.',
+      },
+      {
+        ask: 'Bạn đang ở trang có guard đọc `session.token()`. Token bị xoá, nhưng code không chuyển trang. Chuyện gì xảy ra?',
+        answer: 'Không có gì, bạn vẫn ở trang đó',
+        wrong: [
+          'Guard chạy lại, vì signal nó đọc đã đổi',
+          'Router tự chuyển bạn về trang đăng nhập',
+          'Trang đó bị gỡ khỏi màn hình',
+        ],
+        why: 'Guard chỉ chạy khi chuyển trang và không theo dõi signal. Vì vậy hàm đăng xuất phải tự chuyển trang.',
+      },
+      {
+        ask: 'Bạn đã đăng nhập, và `addToken` gắn `Authorization` vào mỗi request. Gọi API hai lần thì `logRequest` in ra gì?',
+        code: 'withInterceptors([logRequest, addToken])\n\n// dòng đầu trong logRequest\nconsole.log(req.headers.has("Authorization"));',
+        answer: '`false` cả hai lần',
+        wrong: [
+          '`true` cả hai lần',
+          'Lần đầu `false`, lần sau `true`',
+          'Không in gì, vì `addToken` chưa chạy',
+        ],
+        why: 'Interceptor chạy theo thứ tự trong mảng, nên `logRequest` nhận request chưa có token. Đổi chỗ hai phần tử thì nó thấy token.',
+      },
+      {
+        ask: 'Interceptor này chạy xong thì server nhận được gì?',
+        code: 'const addToken: HttpInterceptorFn = (req, next) => {\n  req.headers.set("Authorization", "Bearer abc");\n  return next(req);\n};',
+        answer: 'Request không có `Authorization`',
+        wrong: [
+          'Request có `Authorization: Bearer abc`',
+          'Không nhận được gì, vì `set` ném ra lỗi',
+          'Request bị mất các header khác',
+        ],
+        why: '`set` không sửa header cũ mà trả về một bản mới, và code này bỏ bản đó đi. Hãy dùng `req.clone({ setHeaders: { ... } })` rồi đưa bản sao cho `next`.',
+      },
+      {
+        ask: 'Interceptor này không gọi `next`. `http.get("/api/users")` cho kết quả gì?',
+        code: 'const fakeApi: HttpInterceptorFn = () =>\n  of(new HttpResponse({ body: ["An"] }));',
+        answer: 'Nhận `["An"]`, và không có request nào được gửi đi',
+        wrong: [
+          'Nhận dữ liệu thật, còn `["An"]` bị bỏ qua',
+          'Không bao giờ nhận được kết quả',
+          'Báo lỗi, vì interceptor phải gọi `next`',
+        ],
+        why: 'Có gọi `next` thì request mới được gửi đi. Không gọi thì giá trị bạn trả về là kết quả, và đây là cách làm API giả hoặc cache.',
+      },
+      {
+        ask: 'Nâng cấp từ Angular 13, bạn giữ class interceptor cũ và khai báo như dưới. Class đó có chạy không?',
+        code: 'providers: [\n  provideHttpClient(),\n  {\n    provide: HTTP_INTERCEPTORS,\n    useClass: TokenInterceptor,\n    multi: true,\n  },\n]',
+        answer: 'Không, còn thiếu `withInterceptorsFromDi()`',
+        wrong: [
+          'Có, giống hệt ở Angular 13',
+          'Có, nhưng chạy sau các interceptor dạng hàm',
+          'Không, vì Angular 21 đã bỏ class interceptor',
+        ],
+        why: '`provideHttpClient()` bỏ qua `HTTP_INTERCEPTORS` mà không báo lỗi. Viết `provideHttpClient(withInterceptorsFromDi())` thì class cũ chạy lại.',
+      },
+    ],
+  },
+  'after-render-effect': {
+    checklist: [
+      'Bấm "Thêm tin nhắn" vài lần, xem danh sách tự cuộn tới tin mới nhất.',
+      'So sánh hai số đếm sau mỗi lần thêm, và giải thích vì sao `effect` thiếu một tin.',
+      'Cuộn danh sách lên đầu rồi gõ vào ô bản nháp: số lần chạy không tăng, danh sách không tự cuộn.',
+      'Trong `13-after-render-effect.ts`, xoá `this.messages()` ở `earlyRead`, thêm tin lần nữa, giải thích vì sao danh sách hết tự cuộn, rồi hoàn tác.',
+    ],
+    questions: [
+      {
+        ask: 'Danh sách có 4 tin và đang ở cuối. Thêm tin thứ 5 thì đoạn này cuộn tới đâu?',
+        code: 'effect(() => {\n  this.messages();\n  const list = this.list().nativeElement;\n  list.scrollTop = list.scrollHeight;\n});',
+        answer: 'Tới tin thứ 4',
+        wrong: [
+          'Tới tin thứ 5',
+          'Về lại tin đầu tiên',
+          'Tới tin thứ 4, rồi tới tin thứ 5',
+        ],
+        why: '`effect` chạy trước khi tin mới có trong DOM, nên `scrollHeight` còn là chiều cao cũ. `afterRenderEffect` chạy sau nên cuộn đúng.',
+      },
+      {
+        ask: 'Component vừa được tạo. Ba phần này chạy theo thứ tự nào?',
+        answer: '`effect`, `ngAfterViewInit`, `afterRenderEffect`',
+        wrong: [
+          '`ngAfterViewInit`, `effect`, `afterRenderEffect`',
+          '`effect`, `afterRenderEffect`, `ngAfterViewInit`',
+          '`ngAfterViewInit`, `afterRenderEffect`, `effect`',
+        ],
+        why: '`effect` chạy trước khi DOM của component được cập nhật, `ngAfterViewInit` chạy ngay sau đó. `afterRenderEffect` chờ cả app vẽ xong.',
+      },
+      {
+        ask: 'Template hiện cả `messages` và `draft`, còn callback của `afterRenderEffect` chỉ đọc `messages`. Đổi `draft` thì sao?',
+        answer: 'Template vẽ lại, callback đứng yên',
+        wrong: [
+          'Template vẽ lại, rồi callback chạy lại',
+          'Callback chạy lại, rồi template vẽ lại',
+          'Cả template và callback đều đứng yên',
+        ],
+        why: 'Callback chỉ chạy lại khi signal nó đã đọc thay đổi. `ngAfterViewChecked` thì chạy sau mọi lần Angular kiểm tra component.',
+      },
+      {
+        ask: 'Callback của `afterRenderEffect` không đọc signal nào. Component vẽ lần đầu, rồi vẽ lại 10 lần nữa. Callback chạy mấy lần?',
+        answer: '1 lần',
+        wrong: ['0 lần', '10 lần', '11 lần'],
+        why: 'Nó luôn chạy một lần sau khi vẽ, rồi chỉ chạy lại khi signal đã đọc thay đổi. Muốn chạy sau mọi lần vẽ thì dùng `afterEveryRender`.',
+      },
+      {
+        ask: 'Có tin mới, nhưng `scrollHeight` đo được vẫn bằng lần trước. Phần nào chạy lại?',
+        code: 'afterRenderEffect({\n  earlyRead: () => {\n    this.messages();\n    return this.list().nativeElement.scrollHeight;\n  },\n  write: (height) => this.scrollTo(height()),\n});',
+        answer: 'Chỉ `earlyRead`',
+        wrong: [
+          'Cả `earlyRead` và `write`',
+          'Chỉ `write`',
+          'Không phần nào chạy lại',
+        ],
+        why: '`write` nhận kết quả của `earlyRead` dưới dạng signal. Kết quả không đổi thì signal đó không đổi, nên `write` được bỏ qua.',
+      },
+      {
+        ask: 'Hai component A và B đều dùng `afterRenderEffect` với `write` và `read`. Sau một lần vẽ, thứ tự chạy là gì?',
+        answer: '`write` A, `write` B, `read` A, `read` B',
+        wrong: [
+          '`write` A, `read` A, `write` B, `read` B',
+          '`read` A, `read` B, `write` A, `write` B',
+          '`read` A, `write` A, `read` B, `write` B',
+        ],
+        why: 'Angular chạy từng bước cho cả app. Đọc và sửa DOM xen kẽ sẽ buộc trình duyệt tính lại bố cục nhiều lần.',
+      },
+    ],
+  },
+  animate: {
+    checklist: [
+      'Bấm "Đóng" ở một thông báo: số trong dữ liệu giảm ngay, số trong DOM giảm sau khoảng 2 giây.',
+      'Mở tab Elements của DevTools, bấm "Đóng" và tìm class `leaving` trên thẻ `<li>` trước khi thẻ biến mất.',
+      'Trong tab Rendering của DevTools, đặt `prefers-reduced-motion` thành `reduce`, rồi đóng một thông báo: thẻ biến mất ngay.',
+      'Trong `14-animate.ts`, đổi `animate.leave="leaving"` thành một class không có trong CSS, đóng thử một thông báo, giải thích kết quả, rồi hoàn tác.',
+    ],
+    questions: [
+      {
+        ask: 'Danh sách có 3 thông báo, thẻ `<li>` có `animate.leave` với animation dài 2 giây. Xoá một thông báo khỏi signal, 1 giây sau thì sao?',
+        answer: 'Signal có 2 phần tử, DOM có 3 thẻ `<li>`',
+        wrong: [
+          'Signal có 3 phần tử, DOM có 3 thẻ `<li>`',
+          'Signal có 2 phần tử, DOM có 2 thẻ `<li>`',
+          'Signal có 3 phần tử, DOM có 2 thẻ `<li>`',
+        ],
+        why: 'Dữ liệu đổi ngay. Angular chỉ giữ thẻ cũ lại trong DOM tới khi animation chạy xong.',
+      },
+      {
+        ask: 'CSS chỉ có class `fade-out`, nhưng template gõ nhầm thành `animate.leave="fade-ot"`. Xoá phần tử thì sao?',
+        answer: 'Thẻ biến mất ngay, không có lỗi nào',
+        wrong: [
+          'Build báo lỗi vì không tìm thấy class',
+          'Thẻ nằm lại trong DOM mãi mãi',
+          'Thẻ biến mất sau 4 giây',
+        ],
+        why: 'Angular thêm class, thấy thẻ không có animation nào thì gỡ luôn. Vì không có báo lỗi, hãy kiểm tra tên class trước khi animation không chạy.',
+      },
+      {
+        ask: '`open()` chuyển thành `false` thì hộp thoại này đóng thế nào?',
+        code: '@if (open()) {\n  <div class="backdrop">\n    <div class="dialog" animate.leave="slide-out">...</div>\n  </div>\n}',
+        answer: 'Cả hai thẻ biến mất ngay, không có animation',
+        wrong: [
+          'Thẻ trong trượt ra xong thì cả hai thẻ biến mất',
+          'Thẻ ngoài biến mất ngay, thẻ trong trượt ra rồi mới mất',
+          'Build báo lỗi vì `animate.leave` nằm sai chỗ',
+        ],
+        why: '`animate.leave` chỉ chạy trên thẻ mà Angular gỡ trực tiếp, ở đây là `backdrop`. Hãy đặt nó lên thẻ ngoài cùng trong khối `@if`.',
+      },
+      {
+        ask: 'Đoạn này quên gọi `event.animationComplete()`. Thẻ `<li>` bị gỡ khi nào?',
+        code: '// <li (animate.leave)="onLeave($event)">\nonLeave(event: AnimationCallbackEvent) {\n  event.target.animate([{ opacity: 0 }], 500);\n}',
+        answer: 'Sau 4 giây',
+        wrong: [
+          'Sau 0,5 giây, khi animation xong',
+          'Ngay khi dữ liệu đổi',
+          'Không bao giờ',
+        ],
+        why: 'Angular không biết animation viết bằng JavaScript xong lúc nào, nên chờ bạn báo. Quá `MAX_ANIMATION_TIMEOUT`, mặc định 4000 ms, nó tự gỡ thẻ.',
+      },
+      {
+        ask: 'Một thẻ có `animate.enter="fade-in"`. Animation chạy xong thì class `fade-in` ở đâu?',
+        answer: 'Angular đã gỡ nó khỏi thẻ',
+        wrong: [
+          'Vẫn nằm trên thẻ',
+          'Nằm trên thẻ tới khi `animate.leave` bắt đầu',
+          'Được gỡ khi component vẽ lại lần sau',
+        ],
+        why: 'Class chỉ có mặt trong lúc animation chạy. Style cần giữ lại sau đó phải đặt ở class khác.',
+      },
+      {
+        ask: 'Viết unit test cho component có `animate.leave`. Cần thêm gì vào `TestBed` để thẻ bị xoá biến mất ngay?',
+        answer: 'Không cần thêm gì',
+        wrong: [
+          '`provideNoopAnimations()`',
+          '`NoopAnimationsModule`',
+          '`animationsEnabled: false`',
+        ],
+        why: '`TestBed` tắt sẵn `animate.enter` và `animate.leave`. Muốn thử animation trong test thì truyền `animationsEnabled: true`.',
+      },
+    ],
+  },
 };

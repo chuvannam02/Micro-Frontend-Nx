@@ -72,7 +72,9 @@ export class App {
       map((event) => event.urlAfterRedirects.slice(1)),
     ),
   );
-  protected readonly current = computed(() =>
-    LESSONS.find((lesson) => lesson.path === this.url()),
-  );
+  protected readonly current = computed(() => {
+    // Bài có thể có trang con, nên chỉ so đoạn đầu của URL.
+    const [path] = (this.url() ?? '').split(/[/?#]/);
+    return LESSONS.find((lesson) => lesson.path === path);
+  });
 }

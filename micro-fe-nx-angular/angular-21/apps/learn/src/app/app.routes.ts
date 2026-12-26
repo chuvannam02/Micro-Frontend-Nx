@@ -3,5 +3,9 @@ import { LESSONS } from './lessons';
 
 export const appRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: LESSONS[0].path },
-  ...LESSONS.map(({ path, load }) => ({ path, loadComponent: load })),
+  ...LESSONS.map(({ path, load, children }) => ({
+    path,
+    loadComponent: load,
+    loadChildren: children,
+  })),
 ];

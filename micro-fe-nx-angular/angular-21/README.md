@@ -93,7 +93,7 @@ Không dùng generator `host`/`remote` của Nx vì chúng đã bị gỡ ở Nx
 npm run learn     # http://localhost:4220
 ```
 
-App `learn` có 10 bài, mỗi bài là một file ngắn trong `apps/learn/src/app/lessons`: signal, computed, effect, linkedSignal, input/output/model, @if/@for/@defer, kết hợp RxJS, httpResource, zoneless, Signal Forms.
+App `learn` có 14 bài, code nằm trong `apps/learn/src/app/lessons`: signal, computed, effect, linkedSignal, input/output/model, @if/@for/@defer, kết hợp RxJS, httpResource, zoneless, Signal Forms, inject(), guard và interceptor dạng hàm, afterRenderEffect, animate.enter/animate.leave.
 
 Dưới mỗi bài có:
 
