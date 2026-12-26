@@ -40,4 +40,8 @@ export class CartStore {
       this.itemsSubject.value.filter((item) => item.product.id !== productId)
     );
   }
+
+  clear(): void {
+    this.itemsSubject.next([]);
+  }
 }

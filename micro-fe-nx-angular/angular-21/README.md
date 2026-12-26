@@ -1,6 +1,6 @@
 # Micro frontend: Nx 22 + Angular 21
 
-Shell, `products` và `cart` là ba app riêng, ghép lại trong trình duyệt bằng **Native Federation** (ES module và import map). Bản tương ứng dùng Angular 13 nằm ở `../angular-13`, phần so sánh ở `../SO-SANH.md`.
+Shell, `products`, `cart` và `orders` là bốn app riêng, ghép lại trong trình duyệt bằng **Native Federation** (ES module và import map). Bản tương ứng dùng Angular 13 nằm ở `../angular-13`, phần so sánh ở `../SO-SANH.md`.
 
 ## Chạy
 
@@ -12,13 +12,17 @@ npm ci
 npm start
 ```
 
-| App      | Địa chỉ               | Vai trò                       |
-| -------- | --------------------- | ----------------------------- |
-| shell    | http://localhost:4210 | Khung ngoài, menu, định tuyến |
-| products | http://localhost:4211 | Danh sách sản phẩm, đánh giá  |
-| cart     | http://localhost:4212 | Giỏ hàng                      |
+| App      | Địa chỉ               | Vai trò                                  |
+| -------- | --------------------- | ---------------------------------------- |
+| shell    | http://localhost:4210 | Khung ngoài, menu, định tuyến            |
+| products | http://localhost:4211 | Danh sách, chi tiết và đánh giá sản phẩm |
+| cart     | http://localhost:4212 | Giỏ hàng, nút đặt hàng                   |
+| orders   | http://localhost:4213 | Đơn hàng đã đặt                          |
 
-Thử nhanh: mở shell, bấm "Thêm vào giỏ". Số trên menu của shell tăng dù nút nằm trong `products`.
+Thử nhanh:
+
+1. Mở shell, bấm "Thêm vào giỏ". Số trên menu của shell tăng dù nút nằm trong `products`.
+2. Vào Giỏ hàng, bấm "Đặt hàng", rồi mở Đơn hàng. Đơn hiện ở `orders` dù nút nằm trong `cart`.
 
 Các lệnh khác: `npm run build`, `npm test`, `npm run lint`.
 
@@ -34,6 +38,19 @@ Mở /products
   5. nf.loadRemoteModule('products', './Routes')
   6. appRoutes của products gắn vào router của shell
 ```
+
+## Các app nói chuyện với nhau thế nào
+
+Các app không import nhau. Chúng cùng dùng hai thư viện trong `libs/shared`:
+
+| Thư viện            | Bên ghi                                                        | Bên đọc                      |
+| ------------------- | -------------------------------------------------------------- | ---------------------------- |
+| `@shop/cart-state`  | `products` (thêm hàng), `cart` (xoá hàng, xoá hết sau khi đặt) | `cart`, shell (số trên menu) |
+| `@shop/order-state` | `cart` (nút "Đặt hàng")                                        | `orders`                     |
+
+Cả hai phải nằm trong `sharedMappings` của mọi app, nếu không mỗi app có một bản dữ liệu riêng.
+
+ESLint giữ ranh giới này. Mỗi project có hai tag trong `project.json`: `scope:` cho biết thuộc phần nào, `type:` cho biết là loại gì. Luật nằm ở `depConstraints` trong `eslint.config.mjs`. Ví dụ `cart` import thư viện của `products` thì `npm run lint` báo lỗi.
 
 ## Đã dựng như thế nào
 
@@ -53,21 +70,22 @@ Không dùng generator `host`/`remote` của Nx vì chúng đã bị gỡ ở Nx
 
 **Vào remote đã có** (đa số trường hợp), ví dụ trang đánh giá trong `products`:
 
-1. `npx nx g @nx/angular:library libs/products/feature-reviews --name=products-feature-reviews --importPath=@shop/products-feature-reviews`
+1. `npx nx g @nx/angular:library libs/products/feature-reviews --name=products-feature-reviews --importPath=@shop/products-feature-reviews --tags=scope:products,type:feature`. Thiếu tag thì lint báo lỗi khi thư viện này import thư viện khác.
 2. Viết component và export trong `src/index.ts`.
 3. Thêm route `loadComponent` vào `apps/products/src/app/app.routes.ts`.
 4. `npx nx affected -t test lint build`. Chỉ cần deploy `products`.
 
-**Tạo remote mới**, ví dụ `orders`:
+**Tạo remote mới**. Đây là các bước đã dùng để tạo `orders`. Làm app khác thì thay tên và dùng cổng kế tiếp (4214):
 
-1. Tạo app và chạy `init` như bước 3 và 6, dùng cổng 4213.
+1. Tạo app và chạy `init` như bước 3 và 6, thêm `--tags=scope:orders,type:app` khi tạo app, dùng cổng 4213.
 2. Chép `federation.config.mjs`, `src/main.ts`, `src/app/app.ts`, `src/app/app.config.ts` từ `apps/cart`, đổi `cart` thành `orders`. Xoá `app.html`, `app.scss`, `app.spec.ts`, `nx-welcome.ts` mà generator sinh ra.
 3. Trong `project.json`, chép phần `cache`, `dependsOn`, `inputs`, `outputs` của target `build` và `continuous` của `serve` từ `apps/cart`.
 4. Thêm `"orders": "http://localhost:4213/remoteEntry.json"` vào `apps/shell/public/federation.manifest.json`.
 5. Thêm `{ path: 'orders', loadChildren: remote('orders') }` vào `apps/shell/src/app/app.routes.ts` và link menu trong `app.html`.
 6. Thêm `orders` vào script `start` trong `package.json`.
 7. Nếu có thư viện state mới, thêm vào `sharedMappings` của **mọi** app.
-8. Deploy `orders` trước, shell sau.
+8. Trong `eslint.config.mjs`, thêm luật cho `scope:orders` vào `depConstraints`, giống dòng của `scope:cart`.
+9. Deploy `orders` trước, shell sau.
 
 ## Học các tính năng mới
 
@@ -93,9 +111,9 @@ Làm bài tập viết code:
 
 ## Lỗi hay gặp
 
-| Hiện tượng                                      | Nguyên nhân và cách xử lý                                     |
-| ----------------------------------------------- | ------------------------------------------------------------- |
-| `npm install` báo `reading 'edgesOut'`          | Lỗi của npm 10.8 đi kèm Node 22.12. Chạy `npx npm@11 install` |
-| Remote báo tạm thời không khả dụng dù đang chạy | Shell mở trước khi remote sẵn sàng. Tải lại trang             |
-| Màn hình không cập nhật dù biến đã đổi          | App là zoneless. Dùng `signal` thay cho field thường          |
-| Mỗi app có giỏ hàng riêng                       | Thiếu `@shop/cart-state` trong `sharedMappings` của một app   |
+| Hiện tượng                                              | Nguyên nhân và cách xử lý                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm install` báo `reading 'edgesOut'`                  | Lỗi của npm 10.8 đi kèm Node 22.12. Chạy `npx npm@11 install`                        |
+| Remote báo tạm thời không khả dụng dù đang chạy         | Shell mở trước khi remote sẵn sàng. Tải lại trang                                    |
+| Màn hình không cập nhật dù biến đã đổi                  | App là zoneless. Dùng `signal` thay cho field thường                                 |
+| Mỗi app có giỏ hàng riêng, đặt hàng xong không thấy đơn | Thiếu `@shop/cart-state` hoặc `@shop/order-state` trong `sharedMappings` của một app |

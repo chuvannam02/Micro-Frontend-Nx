@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "start": "nx run-many -t serve -p products,cart,shell --parallel=3",
+    "start": "nx run-many -t serve -p products,cart,orders,shell --parallel=4",
     "learn": "nx serve learn",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",

@@ -10,7 +10,7 @@ Requires Node 20.19+, 22.12+ or 24.
 
 ```bash
 npm ci
-npm start                                   # shell :4210, products :4211, cart :4212
+npm start                                   # shell :4210, products :4211, cart :4212, orders :4213
 npm run learn                               # learning app :4220
 npm run build                               # production build of all apps
 npm test
@@ -26,10 +26,11 @@ If dependency resolution fails with `Cannot read properties of null (reading 'ed
 ## Architecture
 
 - `apps/shell` is the host. `src/main.ts` calls `initFederation('federation.manifest.json')` and passes the result `nf` to `bootstrap(nf)`, then `appConfig(nf)`, then `appRoutes(nf)`. Use `nf.loadRemoteModule`; the top-level `loadRemoteModule` export is deprecated.
-- `apps/products` and `apps/cart` are remotes. Each exposes `./Routes` (`src/app/app.routes.ts`, always exporting `appRoutes`) through `federation.config.mjs`. Their `App` and `appConfig` are only used when the remote runs standalone; inside the shell, the shell's providers and router apply.
-- `Reviews.id` is a signal input filled from the URL, so both the shell and the products router need `withComponentInputBinding()`.
+- `apps/products`, `apps/cart` and `apps/orders` are remotes. Each exposes `./Routes` (`src/app/app.routes.ts`, always exporting `appRoutes`) through `federation.config.mjs`. Their `App` and `appConfig` are only used when the remote runs standalone; inside the shell, the shell's providers and router apply.
+- `Reviews.id` and `ProductDetail.id` are signal inputs filled from the URL, so both the shell and the products router need `withComponentInputBinding()`.
 - `remote(name)` in `apps/shell/src/app/app.routes.ts` falls back to `RemoteUnavailable` when a remote is down.
-- `libs/shared/cart-state` holds `CartStore` (signals). All three apps must get the same instance, so it is listed in `sharedMappings` of all three `federation.config.mjs` files. Libs not listed there are bundled into each app.
+- Apps never import each other. They communicate through `libs/shared/cart-state` (`CartStore`) and `libs/shared/order-state` (`OrderStore`, written by cart on checkout, read by orders), both signal based. Every app must get the same instance, so both are listed in `sharedMappings` of all four `federation.config.mjs` files. Libs not listed there are bundled into each app.
+- Boundaries are enforced by lint: every project has a `scope:*` and a `type:*` tag in its `project.json`, and the rules are the `depConstraints` in `eslint.config.mjs`. A new app needs its own `scope:*` tag and rule.
 - In `project.json`, `build` and `serve` are federation wrappers around the real Angular targets `esbuild` and `serve-original`. Change Angular build options (budgets, styles, assets) in `esbuild` and the port in `serve-original`.
 - `apps/learn` is a standalone tutorial app, not part of the federation. Lessons are listed in `src/app/lessons.ts`; `lessons.spec.ts` asserts the behaviour each lesson describes, including the deliberate mistakes in lessons 1 and 9, so do not "fix" those. `src/app/exercises/exercises.ts` throws on purpose: it is for the learner to fill in. Checklists and quiz questions live in `src/app/study/content.ts`, keyed by lesson path; `answers.spec.ts` runs the quizzed snippets against the real APIs, so extend it when adding a question about code behaviour. HMR is off because it makes Angular load every `@defer` block eagerly.
 

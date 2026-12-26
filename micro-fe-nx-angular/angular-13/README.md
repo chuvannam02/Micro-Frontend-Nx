@@ -1,6 +1,6 @@
 # Micro frontend: Nx 14 + Angular 13
 
-Shell, `products` và `cart` là ba app riêng, ghép lại trong trình duyệt bằng **Webpack Module Federation**. Bản tương ứng dùng Angular 21 nằm ở `../angular-21`, phần so sánh ở `../SO-SANH.md`.
+Shell, `products`, `cart` và `orders` là bốn app riêng, ghép lại trong trình duyệt bằng **Webpack Module Federation**. Bản tương ứng dùng Angular 21 nằm ở `../angular-21`, phần so sánh ở `../SO-SANH.md`.
 
 ## Chạy
 
@@ -15,10 +15,14 @@ npm start
 | App | Địa chỉ | Vai trò |
 |---|---|---|
 | shell | http://localhost:4130 | Khung ngoài, menu, định tuyến |
-| products | http://localhost:4131 | Danh sách sản phẩm, đánh giá |
-| cart | http://localhost:4132 | Giỏ hàng |
+| products | http://localhost:4131 | Danh sách, chi tiết và đánh giá sản phẩm |
+| cart | http://localhost:4132 | Giỏ hàng, nút đặt hàng |
+| orders | http://localhost:4133 | Đơn hàng đã đặt |
 
-Thử nhanh: mở shell, bấm "Thêm vào giỏ". Số trên menu của shell tăng dù nút nằm trong `products`.
+Thử nhanh:
+
+1. Mở shell, bấm "Thêm vào giỏ". Số trên menu của shell tăng dù nút nằm trong `products`.
+2. Vào Giỏ hàng, bấm "Đặt hàng", rồi mở Đơn hàng. Đơn hiện ở `orders` dù nút nằm trong `cart`.
 
 Các lệnh khác: `npm run build`, `npm test`, `npm run lint`.
 
@@ -35,6 +39,17 @@ Mở /products
   6. RemoteEntryModule gắn vào router của shell
 ```
 
+## Các app nói chuyện với nhau thế nào
+
+Các app không import nhau. Chúng cùng dùng hai thư viện trong `libs/shared`:
+
+| Thư viện | Bên ghi | Bên đọc |
+|---|---|---|
+| `@shop/cart-state` | `products` (thêm hàng), `cart` (xoá hàng, xoá hết sau khi đặt) | `cart`, shell (số trên menu) |
+| `@shop/order-state` | `cart` (nút "Đặt hàng") | `orders` |
+
+ESLint giữ ranh giới này. Mỗi project có hai tag trong `project.json`: `scope:` cho biết thuộc phần nào, `type:` cho biết là loại gì. Luật nằm ở `depConstraints` trong `.eslintrc.json`. Ví dụ `cart` import thư viện của `products` thì `npm run lint` báo lỗi.
+
 ## Đã dựng như thế nào
 
 | Bước | Lệnh | Vì sao |
@@ -50,19 +65,20 @@ Mở /products
 
 **Vào remote đã có** (đa số trường hợp), ví dụ trang đánh giá trong `products`:
 
-1. `npx nx g @nrwl/angular:library feature-reviews --directory=products --importPath=@shop/products-feature-reviews`
+1. `npx nx g @nrwl/angular:library feature-reviews --directory=products --importPath=@shop/products-feature-reviews --tags=scope:products,type:feature`. Thiếu tag thì lint báo lỗi khi thư viện này import thư viện khác.
 2. Viết component, khai báo trong `ReviewsModule` cùng route con, export trong `src/index.ts`.
 3. Thêm route `loadChildren` vào `apps/products/src/app/remote-entry/entry.module.ts`.
 4. `npx nx affected --target=test` rồi `npx nx build products`. Chỉ cần deploy `products`.
 
-**Tạo remote mới**, ví dụ `orders`:
+**Tạo remote mới**. Đây là các bước đã dùng để tạo `orders`. Làm app khác thì thay tên và dùng cổng kế tiếp (4134):
 
-1. `npx nx g @nrwl/angular:remote orders --host=shell --port=4133 --style=scss --e2eTestRunner=none`. `--host=shell` tự thêm `orders` vào manifest và route của shell.
+1. `npx nx g @nrwl/angular:remote orders --host=shell --port=4133 --style=scss --e2eTestRunner=none --tags=scope:orders,type:app`. `--host=shell` tự thêm `orders` vào manifest và route của shell.
 2. Trong `apps/shell/src/app/app.module.ts`, đổi route vừa sinh thành `{ path: 'orders', loadChildren: remote('orders') }` để có trang thay thế khi `orders` sập. Xoá `apps/shell/src/remotes.d.ts` vừa sinh (không dùng).
 3. Thêm link menu trong `apps/shell/src/app/app.component.html`.
 4. Thay nội dung mẫu trong `apps/orders/src/app/remote-entry`.
 5. Trong `package.json`, thêm `orders` vào script `start` và **tăng `--parallel` lên 4**. Nếu giữ 3, shell không bao giờ khởi động.
-6. Deploy `orders` trước, shell sau.
+6. Trong `.eslintrc.json`, thêm luật cho `scope:orders` vào `depConstraints`, giống dòng của `scope:cart`.
+7. Deploy `orders` trước, shell sau.
 
 ## Lỗi hay gặp
 

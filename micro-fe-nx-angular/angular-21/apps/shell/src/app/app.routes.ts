@@ -16,5 +16,6 @@ export const appRoutes = (nf: NativeFederationResult): Routes => {
     { path: '', pathMatch: 'full', redirectTo: 'products' },
     { path: 'products', loadChildren: remote('products') },
     { path: 'cart', loadChildren: remote('cart') },
+    { path: 'orders', loadChildren: remote('orders') },
   ];
 };

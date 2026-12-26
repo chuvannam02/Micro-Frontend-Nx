@@ -15,6 +15,13 @@ import { ProductListComponent } from './product-list.component';
         loadChildren: () =>
           import('@shop/products-feature-reviews').then((m) => m.ReviewsModule),
       },
+      {
+        path: ':id',
+        loadChildren: () =>
+          import('@shop/products-feature-detail').then(
+            (m) => m.ProductsFeatureDetailModule
+          ),
+      },
     ]),
   ],
 })

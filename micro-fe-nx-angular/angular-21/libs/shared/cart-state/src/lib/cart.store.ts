@@ -4,7 +4,7 @@ import { CartItem, Product } from './product.model';
 /**
  * State dùng chung giữa shell, products và cart.
  * Chỉ có MỘT instance vì thư viện này nằm trong `sharedMappings`
- * của cả ba file federation.config.mjs.
+ * của mọi file federation.config.mjs.
  */
 @Injectable({ providedIn: 'root' })
 export class CartStore {
@@ -37,5 +37,9 @@ export class CartStore {
     this._items.update((items) =>
       items.filter((item) => item.product.id !== productId),
     );
+  }
+
+  clear(): void {
+    this._items.set([]);
   }
 }

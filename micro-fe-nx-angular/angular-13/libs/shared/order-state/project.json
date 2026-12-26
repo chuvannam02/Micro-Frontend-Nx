@@ -1,0 +1,25 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/order-state/src",
+  "prefix": "shop",
+  "targets": {
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/shared/order-state"],
+      "options": {
+        "jestConfig": "libs/shared/order-state/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/order-state/**/*.ts",
+          "libs/shared/order-state/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

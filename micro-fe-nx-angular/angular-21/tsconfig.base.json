@@ -17,7 +17,14 @@
       "@shop/cart-state": ["./libs/shared/cart-state/src/index.ts"],
       "@shop/products-feature-reviews": [
         "./libs/products/feature-reviews/src/index.ts"
-      ]
+      ],
+      "@shop/products-data-access": [
+        "./libs/products/data-access/src/index.ts"
+      ],
+      "@shop/products-feature-detail": [
+        "./libs/products/feature-detail/src/index.ts"
+      ],
+      "@shop/order-state": ["./libs/shared/order-state/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

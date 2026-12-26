@@ -9,4 +9,9 @@ export const appRoutes: Routes = [
     loadComponent: () =>
       import('@shop/products-feature-reviews').then((m) => m.Reviews),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('@shop/products-feature-detail').then((m) => m.ProductDetail),
+  },
 ];

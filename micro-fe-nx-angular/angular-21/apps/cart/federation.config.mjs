@@ -17,9 +17,9 @@ export default withNativeFederation({
     includeSecondaries: { keepAll: true },
   }),
 
-  // Thư viện nội bộ dùng chung một instance. Khai báo ở CẢ BA app.
+  // Thư viện nội bộ dùng chung một instance. Khai báo giống nhau ở MỌI app.
   // Chỉ những path liệt kê ở đây được chia sẻ, phần còn lại đóng gói vào từng app.
-  sharedMappings: ['@shop/cart-state'],
+  sharedMappings: ['@shop/cart-state', '@shop/order-state'],
 
   skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
 

@@ -1,4 +1,5 @@
 {
   "products": "http://localhost:4131",
-  "cart": "http://localhost:4132"
+  "cart": "http://localhost:4132",
+  "orders": "http://localhost:4133"
 }

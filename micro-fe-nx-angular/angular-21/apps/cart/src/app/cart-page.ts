@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CartStore } from '@shop/cart-state';
+import { OrderStore } from '@shop/order-state';
 
 @Component({
   selector: 'app-cart-page',
@@ -20,9 +21,18 @@ import { CartStore } from '@shop/cart-state';
       }
     </ul>
     <p>Tổng: {{ cart.total() | number }} đ</p>
+    @if (cart.count() > 0) {
+      <button type="button" (click)="checkout()">Đặt hàng</button>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartPage {
   protected readonly cart = inject(CartStore);
+  private readonly orders = inject(OrderStore);
+
+  protected checkout(): void {
+    this.orders.place(this.cart.items());
+    this.cart.clear();
+  }
 }

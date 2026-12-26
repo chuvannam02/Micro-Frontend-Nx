@@ -21,6 +21,7 @@ const remote = (name: string) => () =>
       { path: '', pathMatch: 'full', redirectTo: 'products' },
       { path: 'products', loadChildren: remote('products') },
       { path: 'cart', loadChildren: remote('cart') },
+      { path: 'orders', loadChildren: remote('orders') },
     ]),
   ],
   bootstrap: [AppComponent],

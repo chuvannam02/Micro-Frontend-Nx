@@ -5,7 +5,7 @@
   "scripts": {
     "ng": "nx",
     "postinstall": "node ./decorate-angular-cli.js && ngcc --properties es2015 browser module main",
-    "start": "nx run-many --target=serve --projects=products,cart,shell --parallel=3",
+    "start": "nx run-many --target=serve --projects=products,cart,orders,shell --parallel=4",
     "build": "nx run-many --target=build --all",
     "test": "nx run-many --target=test --all",
     "lint": "nx run-many --target=lint --all"

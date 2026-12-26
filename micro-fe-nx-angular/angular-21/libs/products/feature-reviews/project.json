@@ -4,7 +4,7 @@
   "sourceRoot": "libs/products/feature-reviews/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:products", "type:feature"],
   "targets": {
     "test": {
       "executor": "@nx/vitest:test",

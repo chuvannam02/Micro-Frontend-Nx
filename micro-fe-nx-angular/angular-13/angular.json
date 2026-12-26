@@ -3,9 +3,13 @@
   "version": 2,
   "projects": {
     "cart": "apps/cart",
+    "orders": "apps/orders",
     "products": "apps/products",
+    "products-data-access": "libs/products/data-access",
+    "products-feature-detail": "libs/products/feature-detail",
     "products-feature-reviews": "libs/products/feature-reviews",
     "shared-cart-state": "libs/shared/cart-state",
+    "shared-order-state": "libs/shared/order-state",
     "shell": "apps/shell"
   }
 }

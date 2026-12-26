@@ -1,6 +1,6 @@
 # So sánh hai bản: Angular 13 và Angular 21
 
-Hai thư mục làm **cùng một ứng dụng** (shell, products, cart, giỏ hàng dùng chung) để đối chiếu từng file. Cơ chế build và cách tối ưu nằm ở [BUILD.md](BUILD.md).
+Hai thư mục làm **cùng một ứng dụng** (shell, products, cart, orders, giỏ hàng và đơn hàng dùng chung) để đối chiếu từng file. Cơ chế build và cách tối ưu nằm ở [BUILD.md](BUILD.md).
 
 ## Tổng kết
 
@@ -19,7 +19,7 @@ Hai thư mục làm **cùng một ứng dụng** (shell, products, cart, giỏ h
 | Unit test | Jest | Vitest |
 | Hỗ trợ bảo mật | Hết từ 05/2023 | Còn, giai đoạn LTS |
 
-**Giống nhau:** cách chia shell, remote và shared lib; tách `main.ts` với `bootstrap.ts`; phải có đúng một `CartStore`; quy trình thêm tính năng.
+**Giống nhau:** cách chia shell, remote và shared lib; tách `main.ts` với `bootstrap.ts`; phải có đúng một `CartStore` và một `OrderStore`; tag và luật ranh giới trong ESLint; quy trình thêm tính năng.
 
 ## File tương ứng
 
@@ -28,8 +28,10 @@ Hai thư mục làm **cùng một ứng dụng** (shell, products, cart, giỏ h
 | Khởi động shell | `apps/shell/src/main.ts` | `apps/shell/src/main.ts` |
 | Route tải remote | `apps/shell/src/app/app.module.ts` | `apps/shell/src/app/app.routes.ts` |
 | Remote products | `remote-entry/entry.module.ts` | `app.routes.ts` |
-| State dùng chung | `libs/shared/cart-state/.../cart.store.ts` | cùng đường dẫn |
+| State dùng chung | `libs/shared/cart-state/.../cart.store.ts`, `libs/shared/order-state/.../order.store.ts` | cùng đường dẫn |
 | Trang đánh giá | `reviews.component.ts`, `reviews.module.ts` | `reviews.ts` |
+| Trang chi tiết | `product-detail.component.ts`, `products-feature-detail.module.ts` | `product-detail.ts` |
+| Luật ranh giới | `.eslintrc.json` | `eslint.config.mjs` |
 
 ## Khác biệt đáng chú ý nhất
 
@@ -44,7 +46,7 @@ nf.loadRemoteModule<{ appRoutes: Routes }>('products', './Routes').then((m) => m
 
 **2. Chia sẻ thư viện nội bộ**
 
-Bản 13 tự chia sẻ mọi thư viện trong workspace. Bản 21 đang liệt kê rõ `sharedMappings: ['@shop/cart-state']` ở cả ba app. Khi thêm thư viện có state mới, nhớ khai báo ở cả ba.
+Bản 13 tự chia sẻ mọi thư viện trong workspace. Bản 21 đang liệt kê rõ `sharedMappings: ['@shop/cart-state', '@shop/order-state']` ở cả bốn app. Khi thêm thư viện có state mới, nhớ khai báo ở mọi app.
 
 **3. Nhận tham số từ URL**
 
@@ -65,11 +67,11 @@ Cả hai đều hiện trang thay thế, shell vẫn chạy. Riêng Angular 13 p
 
 | | Angular 13 | Angular 21 |
 |---|---|---|
-| Unit test | 5/5 | 7/7 |
+| Unit test | 10/10 | 12/12 |
 | Lint | Đạt | Đạt |
-| Kiểm tra trên Chrome, bản production | 11/11 | 11/11 |
-| Kiểm tra trên Chrome, chế độ dev | 10/11 (cảnh báo `import.meta` vô hại) | 11/11 |
-| Shell vẫn chạy khi cart sập | Đạt | Đạt |
+| Kiểm tra trên Chrome, bản production | 19/19 | 19/19 |
+| Kiểm tra trên Chrome, chế độ dev | 17/19 (hai mục trượt cùng do cảnh báo `import.meta` vô hại) | 19/19 |
+| Shell vẫn chạy khi cart hoặc orders sập | Đạt | Đạt |
 
 ## Nên chọn bản nào?
 

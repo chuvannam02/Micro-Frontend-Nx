@@ -35,4 +35,11 @@ describe('CartStore', () => {
     expect(await firstValueFrom(store.count$)).toBe(1);
     expect(await firstValueFrom(store.total$)).toBe(20);
   });
+
+  it('xoá hết giỏ sau khi đặt hàng', async () => {
+    store.add(book);
+    store.clear();
+
+    expect(await firstValueFrom(store.items$)).toEqual([]);
+  });
 });

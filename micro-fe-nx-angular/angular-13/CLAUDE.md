@@ -10,7 +10,7 @@ Requires Node 16 (`nvm use 16.14.0`). The machine default may be Node 22, which 
 
 ```bash
 npm ci
-npm start                                   # shell :4130, products :4131, cart :4132
+npm start                                   # shell :4130, products :4131, cart :4132, orders :4133
 npm run build                               # production build of all apps
 npm test
 npm run lint
@@ -25,9 +25,10 @@ Project names differ from paths: `libs/shared/cart-state` is `shared-cart-state`
 ## Architecture
 
 - `apps/shell` is the host. `src/main.ts` fetches `src/assets/module-federation.manifest.json`, calls `setRemoteDefinitions`, and only then imports `bootstrap.ts`. Angular code must stay behind that dynamic import so shared modules resolve first.
-- `apps/products` and `apps/cart` are remotes. Each exposes `./Module` (`remote-entry/entry.module.ts`, always exporting `RemoteEntryModule`) through its `module-federation.config.js`. Their `AppModule` is only used when the remote runs standalone.
+- `apps/products`, `apps/cart` and `apps/orders` are remotes. Each exposes `./Module` (`remote-entry/entry.module.ts`, always exporting `RemoteEntryModule`) through its `module-federation.config.js`. Their `AppModule` is only used when the remote runs standalone.
 - Shell routes load remotes through the `remote(name)` helper in `apps/shell/src/app/app.module.ts`, which falls back to `RemoteUnavailableModule` when a remote is down.
-- `libs/shared/cart-state` holds `CartStore` (BehaviorSubject). All three apps must get the same instance; `withModuleFederation` shares workspace libs as singletons automatically.
+- Apps never import each other. They communicate through `libs/shared/cart-state` (`CartStore`) and `libs/shared/order-state` (`OrderStore`, written by cart on checkout, read by orders), both BehaviorSubject based. Every app must get the same instance; `withModuleFederation` shares workspace libs as singletons automatically.
+- Boundaries are enforced by lint: every project has a `scope:*` and a `type:*` tag in its `project.json`, and the rules are the `depConstraints` in `.eslintrc.json`. A new app needs its own `scope:*` tag and rule.
 
 ## Constraints
 

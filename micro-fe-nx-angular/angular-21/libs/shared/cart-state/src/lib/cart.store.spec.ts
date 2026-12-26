@@ -34,4 +34,11 @@ describe('CartStore', () => {
     expect(store.count()).toBe(1);
     expect(store.total()).toBe(20);
   });
+
+  it('xoá hết giỏ sau khi đặt hàng', () => {
+    store.add(book);
+    store.clear();
+
+    expect(store.items()).toEqual([]);
+  });
 });

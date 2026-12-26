@@ -4,7 +4,7 @@
   "sourceRoot": "libs/shared/cart-state/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:shared", "type:data-access"],
   "targets": {
     "test": {
       "executor": "@nx/vitest:test",
