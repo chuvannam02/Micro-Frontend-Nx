@@ -1,0 +1,25 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/cart-state/src",
+  "prefix": "shop",
+  "targets": {
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/shared/cart-state"],
+      "options": {
+        "jestConfig": "libs/shared/cart-state/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/cart-state/**/*.ts",
+          "libs/shared/cart-state/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": []
+}

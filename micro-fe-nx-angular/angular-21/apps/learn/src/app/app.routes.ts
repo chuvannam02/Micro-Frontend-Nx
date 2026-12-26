@@ -1,0 +1,7 @@
+import { Routes } from '@angular/router';
+import { LESSONS } from './lessons';
+
+export const appRoutes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: LESSONS[0].path },
+  ...LESSONS.map(({ path, load }) => ({ path, loadComponent: load })),
+];

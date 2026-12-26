@@ -1,0 +1,12 @@
+<header>
+  <strong>Shop - Angular 21</strong>
+  <nav>
+    <a routerLink="/products" routerLinkActive="active">Sản phẩm</a>
+    <a routerLink="/cart" routerLinkActive="active">
+      Giỏ hàng (<span data-testid="cart-count">{{ cart.count() }}</span>)
+    </a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

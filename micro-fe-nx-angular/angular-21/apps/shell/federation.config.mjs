@@ -1,0 +1,26 @@
+import {
+  fromPackageJson,
+  withNativeFederation,
+} from '@angular-architects/native-federation-v4/config';
+
+export default withNativeFederation({
+  // Phải trùng với key trong apps/shell/public/federation.manifest.json
+  name: 'shell',
+
+  // Thư viện npm: tải một lần, dùng chung cho mọi app.
+  shared: fromPackageJson().patch(['@angular/*'], {
+    includeSecondaries: { keepAll: true },
+  }),
+
+  // Thư viện nội bộ dùng chung một instance. Khai báo ở CẢ BA app.
+  // Chỉ những path liệt kê ở đây được chia sẻ, phần còn lại đóng gói vào từng app.
+  sharedMappings: ['@shop/cart-state'],
+
+  skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
+
+  features: {
+    denseChunking: true,
+    denseExternals: true,
+    strictImports: false,
+  },
+});

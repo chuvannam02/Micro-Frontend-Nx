@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/nx/schemas/workspace-schema.json",
+  "version": 2,
+  "projects": {
+    "cart": "apps/cart",
+    "products": "apps/products",
+    "products-feature-reviews": "libs/products/feature-reviews",
+    "shared-cart-state": "libs/shared/cart-state",
+    "shell": "apps/shell"
+  }
+}

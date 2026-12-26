@@ -1,0 +1,25 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/products/feature-reviews/src",
+  "prefix": "shop",
+  "targets": {
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/products/feature-reviews"],
+      "options": {
+        "jestConfig": "libs/products/feature-reviews/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/products/feature-reviews/**/*.ts",
+          "libs/products/feature-reviews/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": []
+}

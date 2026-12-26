@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  --line: light-dark(#d8dade, #3d4048);
+  --muted: light-dark(#5b606b, #a5abb8);
+  --accent: light-dark(#0b57d0, #8ab4f8);
+  --warn: light-dark(#fff4d6, #453a1c);
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+app-root {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 720px);
+  min-height: 100vh;
+}
+
+nav {
+  border-right: 1px solid var(--line);
+  padding: 24px 16px;
+
+  h1 {
+    font-size: 1.1rem;
+    margin: 0 8px 16px;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    border-radius: 6px;
+    color: inherit;
+    display: block;
+    padding: 6px 8px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+}
+
+main {
+  padding: 24px 32px;
+}
+
+.goal {
+  color: var(--muted);
+}
+
+.warning {
+  background: var(--warn);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.error {
+  color: light-dark(#b3261e, #f2b8b5);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  margin: 4px 8px 4px 0;
+  padding: 6px 12px;
+}
+
+label {
+  display: block;
+  margin: 8px 0;
+}
+
+@media (max-width: 720px) {
+  app-root {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+  }
+}

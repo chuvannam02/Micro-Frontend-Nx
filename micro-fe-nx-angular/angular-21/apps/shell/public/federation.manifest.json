@@ -1,0 +1,4 @@
+{
+  "products": "http://localhost:4211/remoteEntry.json",
+  "cart": "http://localhost:4212/remoteEntry.json"
+}

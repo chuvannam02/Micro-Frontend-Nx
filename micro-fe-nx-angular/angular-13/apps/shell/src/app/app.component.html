@@ -1,0 +1,13 @@
+<header>
+  <strong>Shop - Angular 13</strong>
+  <nav>
+    <a routerLink="/products" routerLinkActive="active">Sản phẩm</a>
+    <a routerLink="/cart" routerLinkActive="active">
+      Giỏ hàng (<span data-testid="cart-count">{{ cart.count$ | async }}</span
+      >)
+    </a>
+  </nav>
+</header>
+<main>
+  <router-outlet></router-outlet>
+</main>

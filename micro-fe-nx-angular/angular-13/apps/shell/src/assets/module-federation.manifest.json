@@ -1,0 +1,4 @@
+{
+  "products": "http://localhost:4131",
+  "cart": "http://localhost:4132"
+}

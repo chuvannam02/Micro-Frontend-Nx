@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Nx 22.7 + Angular 21.2 micro frontend using Native Federation (ES modules + import maps, no webpack). `../angular-13` implements the same features on Angular 13; keep the two behaviourally equivalent so that `../SO-SANH.md` stays true. User-facing docs and UI text are in Vietnamese.
+
+## Commands
+
+Requires Node 20.19+, 22.12+ or 24.
+
+```bash
+npm ci
+npm start                                   # shell :4210, products :4211, cart :4212
+npm run learn                               # learning app :4220
+npm run build                               # production build of all apps
+npm test
+npm run lint
+npx nx build products                       # one project
+npx nx test cart-state --testFile=cart.store.spec.ts
+npx nx test cart-state --testNamePattern="cộng dồn"
+npx nx affected -t test lint build --base=main
+```
+
+If dependency resolution fails with `Cannot read properties of null (reading 'edgesOut')`, that is a bug in npm 10.8 (bundled with Node 22.12): use `npx npm@11 install`.
+
+## Architecture
+
+- `apps/shell` is the host. `src/main.ts` calls `initFederation('federation.manifest.json')` and passes the result `nf` to `bootstrap(nf)`, then `appConfig(nf)`, then `appRoutes(nf)`. Use `nf.loadRemoteModule`; the top-level `loadRemoteModule` export is deprecated.
+- `apps/products` and `apps/cart` are remotes. Each exposes `./Routes` (`src/app/app.routes.ts`, always exporting `appRoutes`) through `federation.config.mjs`. Their `App` and `appConfig` are only used when the remote runs standalone; inside the shell, the shell's providers and router apply.
+- `Reviews.id` is a signal input filled from the URL, so both the shell and the products router need `withComponentInputBinding()`.
+- `remote(name)` in `apps/shell/src/app/app.routes.ts` falls back to `RemoteUnavailable` when a remote is down.
+- `libs/shared/cart-state` holds `CartStore` (signals). All three apps must get the same instance, so it is listed in `sharedMappings` of all three `federation.config.mjs` files. Libs not listed there are bundled into each app.
+- In `project.json`, `build` and `serve` are federation wrappers around the real Angular targets `esbuild` and `serve-original`. Change Angular build options (budgets, styles, assets) in `esbuild` and the port in `serve-original`.
+- `apps/learn` is a standalone tutorial app, not part of the federation. Lessons are listed in `src/app/lessons.ts`; `lessons.spec.ts` asserts the behaviour each lesson describes, including the deliberate mistakes in lessons 1 and 9, so do not "fix" those. `src/app/exercises/exercises.ts` throws on purpose: it is for the learner to fill in. HMR is off because it makes Angular load every `@defer` block eagerly.
+
+## Constraints
+
+- The `name` in `federation.config.mjs` must equal the key in `apps/shell/public/federation.manifest.json`.
+- The app is zoneless: state shown in templates must be a signal (or go through `async` / `markForCheck`).
+- `@angular-architects/native-federation-v4` must match Angular's major.minor. From Angular 22 the package drops the `-v4` suffix.
+- Do not use the Nx `host` / `remote` / `federate-module` generators; they are webpack based and removed in Nx 24.
+- Use `vitest-analog` as the unit test runner; `vitest-angular` depends on the `build` target that federation replaces.
