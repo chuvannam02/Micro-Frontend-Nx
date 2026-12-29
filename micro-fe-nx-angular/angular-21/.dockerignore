@@ -1,0 +1,14 @@
+# Bỏ qua tất cả, rồi chỉ mở lại những gì bước build cần.
+*
+!package.json
+!package-lock.json
+!nx.json
+!tsconfig.base.json
+!apps
+!libs
+!nginx.conf
+
+# Không ảnh hưởng tới bản build: sửa test hay tài liệu thì không phải build lại.
+**/*.spec.ts
+**/*.md
+**/test-setup.ts
