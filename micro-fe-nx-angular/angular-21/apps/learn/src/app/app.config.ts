@@ -3,7 +3,7 @@ import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { demoInterceptors } from './lessons/12-interceptors';
 
@@ -12,6 +12,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors(demoInterceptors)),
-    provideRouter(appRoutes),
+    provideRouter(appRoutes, withComponentInputBinding()),
   ],
 };

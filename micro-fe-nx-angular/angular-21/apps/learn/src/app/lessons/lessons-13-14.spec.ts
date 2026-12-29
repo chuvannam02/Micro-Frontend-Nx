@@ -59,19 +59,14 @@ describe('Bài học', () => {
       ) {
         const name = animationName(this);
         const effect = { getTiming: () => ({ duration: 2000 }) };
-        const running = name ? [{ animationName: name, effect }] : [];
+        const running =
+          name && name !== 'none' ? [{ animationName: name, effect }] : [];
         return running as unknown as Animation[];
       });
     });
 
     it('đóng thông báo: dữ liệu giảm ngay, thẻ ở lại tới khi animation xong', async () => {
       const page = await open(AnimateLesson);
-      // jsdom không hiểu prefers-reduced-motion, nên đổi thành điều kiện luôn đúng.
-      for (const style of document.querySelectorAll('style'))
-        style.textContent = style.textContent.replace(
-          '(prefers-reduced-motion: no-preference)',
-          'screen',
-        );
       await page.click('Thêm thông báo');
       expect(notice(page, 4).className).toBe('entering');
       expect(counts(page)).toEqual(['4', '4']);
@@ -88,8 +83,13 @@ describe('Bài học', () => {
     });
 
     it('máy bật giảm chuyển động: thẻ được gỡ ngay', async () => {
-      // jsdom bỏ qua khối no-preference, giống trình duyệt trên máy đó.
       const page = await open(AnimateLesson);
+      // jsdom không hiểu prefers-reduced-motion, nên đổi thành điều kiện luôn đúng.
+      for (const style of document.querySelectorAll('style'))
+        style.textContent = style.textContent.replace(
+          '(prefers-reduced-motion: reduce)',
+          'screen',
+        );
       await page.click('Đóng thông báo 2');
       // waitFor chờ tối đa 1 giây, ngắn hơn animation 2 giây.
       await vi.waitFor(() => expect(counts(page)).toEqual(['2', '2']));

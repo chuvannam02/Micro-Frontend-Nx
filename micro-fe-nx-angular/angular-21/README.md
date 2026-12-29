@@ -109,6 +109,28 @@ Làm bài tập viết code:
 3. Xoá `.skip` ở cuối `exercises.spec.ts`, rồi chạy `npx nx test learn`.
 4. So với `solutions.ts`.
 
+### Lab nâng cao
+
+Sáu lab dưới đây ghép nhiều tính năng để làm một màn hình hay gặp trong dự án thật. Mở `http://localhost:4220/labs`, hoặc bấm "Lab nâng cao" ở cuối menu. Code nằm trong `apps/learn/src/app/labs`.
+
+| Lab                       | Thư mục           | Luyện điều gì                                                               |
+| ------------------------- | ----------------- | --------------------------------------------------------------------------- |
+| A. Form nhiều bước        | `multi-step-form` | Signal Forms, ô phụ thuộc nhau, lưu nháp, lỗi từ server                     |
+| B. Bảng Kanban            | `kanban`          | Kéo thả, dùng được bằng bàn phím, giới hạn cột, hoàn tác                    |
+| C. Danh sách lưu trên URL | `product-table`   | Tìm, sắp xếp, phân trang trên URL, `httpResource`, đổi trước khi server đáp |
+| D. Đăng nhập, phân quyền  | `auth`            | Guard, interceptor, tự làm mới token, hiện theo vai trò                     |
+| E. Tải file lên           | `file-upload`     | Kéo thả file, tiến độ, huỷ, thử lại, hàng đợi                               |
+| F. Chat thời gian thực    | `chat`            | WebSocket, hiện tin trước khi server đáp, giữ vị trí cuộn, tự kết nối lại   |
+
+Mỗi lab có 5 chặng. Cách làm:
+
+1. Mở tab "Bản mẫu" và dùng thử, để biết đích đến trông thế nào.
+2. Đọc chặng 1 ở tab "Đề bài", rồi viết vào thư mục `my-work` của lab đó. Xem kết quả ở tab "Bài làm của bạn".
+3. Sửa `STAGES_DONE` trong `my-work/index.ts` thành số chặng đã làm, rồi chạy `npx nx test learn --testFile=kanban` (thay `kanban` bằng thư mục của lab). Test của các chặng chưa làm được bỏ qua.
+4. Xong một chặng thì so với thư mục `solution`, rồi làm chặng kế tiếp.
+
+Server của các lab là giả và chạy ngay trong trình duyệt, nên không phải cài gì thêm.
+
 ## Lỗi hay gặp
 
 | Hiện tượng                                              | Nguyên nhân và cách xử lý                                                            |

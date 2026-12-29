@@ -1,0 +1,117 @@
+import { Lab } from '../lab';
+
+export const FILE_UPLOAD: Lab = {
+  path: 'file-upload',
+  title: 'E. Tải file lên',
+  goal: 'Chọn hoặc kéo thả nhiều file, tải lên có tiến độ, huỷ và gửi lại từng file. Mỗi lúc chỉ gửi hai file, và khi rời trang thì không còn request nào chạy ngầm.',
+  uses: [
+    '`signal` và `computed` cho danh sách file và tổng tiến độ (bài 1, 2)',
+    '`effect` có `onCleanup` (bài 3)',
+    '`input()` và `output()` giữa trang, vùng thả và từng dòng (bài 5)',
+    '`@if` và `@for` (bài 6)',
+    'RxJS lo request và hàng đợi, signal giữ trạng thái (bài 7)',
+    '`inject()`, `InjectionToken` và `DestroyRef` (bài 11)',
+    'Interceptor và guard viết bằng hàm (bài 12)',
+  ],
+  rules: [
+    '`types.ts` có sẵn các giới hạn, kiểu dữ liệu, chữ hiện cho người dùng (`REASONS`, `STATUS_LABEL`) và `UploadStoreContract`, tức là những gì kho dữ liệu phải có.',
+    'File `fake-server.ts` đóng vai server, nên tab Network không hiện các request này. Khung "Server giả" ở cuối trang cho biết server đang nhận bao nhiêu file, và có ô để server từ chối file. Khung này đã đặt sẵn trong `my-work/upload-page.ts`, bạn giữ nguyên nó.',
+    'Khai báo kho `UploadStore` trong `providers` của component hoặc của route (hai cách khác nhau khi rời trang, xem chặng 5). Đừng dùng `providedIn: "root"`: kho ở `root` nhận `HttpClient` chung của app, nên request không tới server giả.',
+    'Test dùng `fake-browser.ts` để giả lập việc chọn và kéo thả file, vì jsdom không làm được. Component của bạn cứ đọc `input.files` và `event.dataTransfer.files` như bình thường.',
+    'Mỗi file trong danh sách có một phần tử mang `data-testid="file"`, chứa mọi thứ về file đó.',
+    'Nút của từng file có `aria-label` gồm tên nút và tên file, ví dụ `Xoá anh.png`. Dòng nào cũng có nút giống nhau, nên người dùng trình đọc màn hình cần tên file để phân biệt.',
+    'Chia file và đặt tên bên trong thế nào là tuỳ bạn. `my-work/index.ts` phải export `routes` và `STAGES_DONE`.',
+  ],
+  solution: { routes: () => import('./solution').then((m) => m.routes) },
+  myWork: { routes: () => import('./my-work').then((m) => m.routes) },
+  stages: [
+    {
+      title: 'Chọn file',
+      todo: [
+        'Có ô chọn file (`<input type="file">`) với nhãn bắt đầu bằng `Chọn file`. Chọn được nhiều file một lúc. Phím Tab tới được ô này, để người dùng bàn phím cũng chọn được file.',
+        'Thả file vào phần tử `data-testid="drop-zone"` thì các file đó cũng vào danh sách.',
+        'Trong lúc file còn ở trên vùng thả, vùng đổi màu và có chữ `Thả ra để thêm`. Rê qua các phần tử bên trong vùng thì chữ này vẫn còn, không nhấp nháy. Ra khỏi vùng hoặc thả xong thì chữ này mất đi.',
+        'Mỗi file hiện tên và dung lượng. Dưới 1 MB thì ghi số KB làm tròn thành số nguyên, dạng `200 KB`. Từ 1 MB thì ghi dạng `1,5 MB` hoặc `2 MB`, nhiều nhất một chữ số sau dấu phẩy. 1 MB là 1024 KB.',
+        'File sai loại, nặng hơn 5 MB hoặc đã có trong danh sách thì không được thêm. Mỗi file đó có một dòng thông báo gồm tên file, dấu hai chấm và lý do lấy từ `REASONS`, ví dụ `phim.mp4: không phải JPEG, PNG, WebP hoặc PDF`. Các dòng này nằm trong phần tử có `role="alert"`: một phần tử chung hay mỗi dòng một phần tử đều được. File hợp lệ trong cùng lần chọn vẫn được thêm.',
+        'Lần thêm sau thì thông báo của lần trước mất đi.',
+        'Hai file là một khi trùng cả tên, dung lượng và thời điểm sửa (`lastModified`). Chỉ trùng tên thì vẫn thêm được.',
+        'Nút `Xoá` bỏ file khỏi danh sách. Xoá xong, chọn lại đúng file đó thì nó vào danh sách lại. Safari, và Chrome trước bản 150, chỉ phát `cancel` mà không phát `change` khi ô đang giữ đúng file vừa chọn. Vì vậy có thể trình duyệt của bạn chạy đúng mà test vẫn báo sai.',
+        'Thả file ra ngoài vùng thả thì trang vẫn ở yên, trình duyệt không rời trang để mở file.',
+      ],
+      hints: [
+        'Đặt ô chọn file bên trong `<label>` thì bấm vào đâu trong nhãn cũng mở hộp chọn file. Muốn giấu ô gốc của trình duyệt thì đừng dùng `display: none` hay `hidden`, vì phím Tab sẽ bỏ qua nó.',
+        '`accept` chỉ lọc sẵn trong hộp chọn file. Người dùng vẫn chọn được loại khác, và file thả vào thì không bị lọc. Vì vậy vẫn phải tự kiểm tra từng file.',
+        'Trình duyệt chỉ phát `drop` nếu `dragover` trước đó đã bị `preventDefault()`, và sẽ mở file nếu `drop` không bị chặn. Muốn chặn trên cả trang thì lắng nghe ở `document`, bằng `host` của component. Angular tự gỡ khi component bị huỷ.',
+        '`dragleave` cũng phát khi con trỏ đi từ vùng thả sang phần tử bên trong nó. Các phần tử bên trong có `pointer-events: none` thì con trỏ không đi vào chúng nữa. Khi đó vùng thả phải là `<label>` chứa ô chọn file, nếu không thì bấm chuột vào ô sẽ không mở được hộp chọn file. Cũng có thể xem `event.relatedTarget` để biết con trỏ đang đi tới đâu, nhưng Safari từ bản 26.3 trở về trước luôn để giá trị này là `null`.',
+        'Đọc file xong thì đặt `value` của ô về chuỗi rỗng. Nhớ chép `input.files` ra mảng trước, vì Chrome làm rỗng chính danh sách đó.',
+        'Mỗi lần chọn, trình duyệt tạo một đối tượng `File` mới, nên không so hai file bằng `===` được.',
+        '`Intl.NumberFormat("vi")` viết số lẻ với dấu phẩy.',
+      ],
+    },
+    {
+      title: 'Tải lên kèm tiến độ',
+      todo: [
+        'Nút `Tải lên` gửi mỗi file `Chưa tải` bằng một request riêng: `POST` tới `UPLOAD_URL`, body là `FormData` có file ở field `file`. Các request này chạy cùng lúc, tới chặng 4 mới giới hạn. Chưa bấm thì chưa gửi gì.',
+        'Phần tử `data-testid="status"` của mỗi file ghi trạng thái theo `STATUS_LABEL`: `Chưa tải`, `Đang tải`, `Xong` hoặc `Lỗi`.',
+        'Mỗi file có một `<progress>` với `aria-label` là `Tiến độ` và tên file, ví dụ `Tiến độ anh.png`. Thanh tăng dần theo phần đã gửi, và request có `reportProgress: true`.',
+        'Gửi đủ 100% thì vẫn ghi `Đang tải`. Chỉ ghi `Xong` khi server trả lời.',
+        'Server từ chối hoặc mất mạng thì file đó ghi `Lỗi`. Lúc này thanh tiến độ của nó ở đâu cũng được, bản mẫu đưa về 0. Để thử, đánh dấu ô từ chối trong khung "Server giả" rồi bấm `Tải lên`.',
+        'Thêm file rồi bấm `Tải lên` lần nữa thì chỉ gửi file mới. File đang tải và file đã xong không bị gửi lại.',
+      ],
+      hints: [
+        '`HttpClient` chỉ báo tiến độ khi request có `reportProgress: true`, và chỉ đưa từng sự kiện cho bạn khi có `observe: "events"`. Phân biệt các sự kiện bằng `event.type` và `HttpEventType`.',
+        'Trong dự án thật, đừng dùng `withFetch()` cho `HttpClient` tải file lên: Fetch API không báo được tiến độ gửi. Lab này không cho thấy điều đó, vì server giả trả lời thay.',
+        '`total` trong sự kiện là dung lượng của cả request. Nó lớn hơn `file.size` một chút, vì `FormData` thêm vài dòng quanh file.',
+        'Muốn đổi trạng thái một file thì tạo mảng mới, trong đó file ấy là một đối tượng mới. Sửa vào đối tượng cũ thì signal không báo (bài 1).',
+      ],
+    },
+    {
+      title: 'Huỷ, tải lại, xoá',
+      todo: [
+        'File đang tải có nút `Huỷ`. Bấm thì request của file đó dừng hẳn và file ghi `Đã huỷ`. Số file trong khung "Server giả" giảm ngay. Các file khác vẫn tải tiếp.',
+        'File `Lỗi` hoặc `Đã huỷ` có nút `Tải lại`. Bấm thì gửi lại từ đầu bằng một request mới, thanh tiến độ về 0.',
+        'Ở các trạng thái khác thì không bấm được hai nút này: nút không có trên trang, hoặc bị `disabled`.',
+        'Một file bị lỗi thì các file khác vẫn tải xong.',
+        'Nút `Xoá` dùng được cả khi file đang tải. Khi đó request của file cũng dừng.',
+      ],
+      hints: [
+        'Ngừng đăng ký (`unsubscribe`) một request của `HttpClient` thì trình duyệt dừng gửi. `takeUntil` làm được việc này mà không phải giữ `Subscription` của từng file.',
+        'Bắt lỗi ở từng request. Khi nhiều request chung một luồng, một lỗi lọt ra ngoài sẽ dừng cả luồng.',
+      ],
+    },
+    {
+      title: 'Hàng đợi',
+      todo: [
+        'Mỗi lúc chỉ có 2 file được gửi (`MAX_PARALLEL`). Các file khác đã bấm `Tải lên` thì ghi `Đang chờ`.',
+        'Khi một file xong, lỗi, bị huỷ hoặc bị xoá thì file chờ lâu nhất tự bắt đầu.',
+        'Thêm file trong lúc đang tải rồi bấm `Tải lên`, hoặc bấm `Tải lại` một file, thì file đó xếp vào cuối hàng.',
+        'File `Đang chờ` cũng có nút `Huỷ`. File bị huỷ hoặc bị xoá trong lúc chờ thì không được gửi khi tới lượt.',
+        'Huỷ một file đang chờ rồi bấm `Tải lại` thì nó cũng xuống cuối hàng, và chỉ được gửi một lần.',
+        'Có một `<progress>` với `aria-label` là `Tổng tiến độ`: số byte đã gửi chia cho tổng dung lượng của các file trong danh sách, không phải trung bình phần trăm. Ví dụ file 4 MB mới gửi một nửa và file 1 MB đã xong thì thanh ở 60%. File lỗi và file đã huỷ tính là chưa gửi byte nào.',
+      ],
+      hints: [
+        '`mergeMap` có tham số thứ hai: số luồng con được chạy cùng lúc. Phần chưa tới lượt nó giữ lại theo thứ tự.',
+        'Từ lúc xếp hàng tới lúc được gửi, file có thể đã bị huỷ hoặc bị xoá, nên hãy kiểm tra lại ngay trước khi gửi. Nếu file bị huỷ rồi xếp hàng lại, trong hàng có hai lượt của cùng một file, và lượt cũ phải bị bỏ qua.',
+        'Tổng tiến độ tính ra được từ danh sách file, nên không cần cập nhật bằng tay (bài 2).',
+      ],
+    },
+    {
+      title: 'Ảnh nhỏ và rời trang',
+      todo: [
+        'File ảnh có ảnh nhỏ: một `<img>` mang `data-testid="preview"`, `src` tạo bằng `URL.createObjectURL`. File PDF thì không có.',
+        'Mỗi ảnh chỉ tạo URL một lần, dù tiến độ đổi nhiều lần.',
+        'Xoá file hoặc rời trang thì URL của ảnh được thu hồi bằng `URL.revokeObjectURL`. Để thử, mở ảnh nhỏ ở tab mới, xoá file, rồi tải lại tab đó: ảnh không còn mở được.',
+        'Đang có file tải mà sang trang khác trong app thì hỏi trước, bằng hàm lấy từ `CONFIRM`. Trả lời không thì ở lại, các file vẫn tải tiếp. Không có file nào đang tải thì không hỏi.',
+        'Đồng ý rời trang thì mọi request đang chạy dừng, và file đang chờ không được gửi nữa. Mở lại trang thì khung "Server giả" ghi 0 file.',
+        'Đang có file tải mà đóng tab hoặc tải lại trang thì trình duyệt hỏi trước: sự kiện `beforeunload` của `window` bị `preventDefault()`. Không có file nào đang tải thì không hỏi.',
+      ],
+      hints: [
+        'Tạo URL khi ảnh bắt đầu hiện, thu hồi khi ảnh không còn hiện nữa. `onCleanup` của `effect` chạy cả khi component bị huỷ (bài 3).',
+        'Mỗi lần tiến độ đổi, dòng trong danh sách là một đối tượng mới, nhưng `File` bên trong vẫn là đối tượng cũ. `effect` chạy lại khi signal nó đọc đổi, nên hãy chọn kỹ nó đọc gì.',
+        'Service khai báo trong `providers` của route không bị huỷ khi rời trang. Khai báo trong `providers` của component thì nó bị huỷ cùng component. `DestroyRef` và `takeUntilDestroyed` đi theo nơi khai báo đó (bài 11).',
+        'Guard `canDeactivate` nhận component đang mở ở tham số đầu tiên, và gọi được `inject()` (bài 12).',
+        'Trình duyệt chỉ hỏi ở `beforeunload` khi người dùng đã bấm vào trang ít nhất một lần, và không cho đổi câu hỏi.',
+      ],
+    },
+  ],
+};

@@ -8,4 +8,8 @@ export const appRoutes: Routes = [
     loadComponent: load,
     loadChildren: children,
   })),
+  {
+    path: 'labs',
+    loadChildren: () => import('./labs/labs.routes').then((m) => m.labRoutes),
+  },
 ];

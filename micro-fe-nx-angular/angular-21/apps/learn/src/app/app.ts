@@ -14,12 +14,19 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LESSONS } from './lessons';
+import { ExperimentalNote } from './study/experimental-note';
 import { Progress } from './study/progress';
 import { Study } from './study/study';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Study],
+  imports: [
+    ExperimentalNote,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    Study,
+  ],
   template: `
     <nav aria-label="Danh sách bài học">
       <h1>Học Angular 21</h1>
@@ -39,16 +46,19 @@ import { Study } from './study/study';
           </li>
         }
       </ol>
+      <a
+        routerLink="/labs"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Lab nâng cao</a
+      >
     </nav>
     <main>
       @if (current(); as lesson) {
         <h2>{{ lesson.title }}</h2>
         <p class="goal">{{ lesson.goal }}</p>
         @if (lesson.experimental) {
-          <p class="warning">
-            API thử nghiệm ở Angular 21, có thể thay đổi. Chưa nên dùng cho phần
-            quan trọng của dự án thật.
-          </p>
+          <app-experimental-note />
         }
       }
       <router-outlet />

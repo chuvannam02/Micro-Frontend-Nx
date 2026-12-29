@@ -59,21 +59,29 @@ import {
       padding: 4px 12px;
     }
 
-    /* Máy bật giảm chuyển động thì không có animation, và Angular gỡ thẻ ngay. */
-    @media (prefers-reduced-motion: no-preference) {
-      .entering {
-        animation: fade 600ms reverse;
-      }
+    .entering {
+      animation: fade 600ms reverse;
+    }
 
-      .leaving {
-        animation: fade 2s;
-      }
+    .leaving {
+      animation: fade 2s;
     }
 
     @keyframes fade {
       to {
         opacity: 0;
         transform: translateX(-32px);
+      }
+    }
+
+    /* Máy bật giảm chuyển động thì không có animation, và Angular gỡ thẻ ngay.
+       Đừng viết ngược lại, tức là đặt animation trong một khối @media. Ở bản
+       production, Angular 21.2 đổi tên @keyframes nhưng bỏ sót animation nằm
+       trong @media, nên hiệu ứng mất dù lúc chạy dev vẫn đúng. */
+    @media (prefers-reduced-motion: reduce) {
+      .entering,
+      .leaving {
+        animation: none;
       }
     }
   `,
